@@ -811,12 +811,12 @@ try:
         if errors is not None and not errors.empty:
             errors.to_excel(writer, sheet_name="Errores", index=False)
 
-    print("📊 Resumen Excel generado:", EXCEL_EXPORT)
+    print("[OK] Resumen Excel generado:", EXCEL_EXPORT)
 except Exception as ex:
-    print("⚠ No se pudo generar el Excel:", ex)
+    print("[WARN] No se pudo generar el Excel:", ex)
 
-print("📄 Reporte generado:", REPORT_FILE)
+print("[OK] Reporte generado:", REPORT_FILE)
 if not is_valid:
-    print("❌ Errores encontrados:", ERROR_EXPORT)
+    print("[FAIL] Errores encontrados:", ERROR_EXPORT)
 else:
-    print("✔ Todo válido.")
+    print("[OK] Todo valido.")

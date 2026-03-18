@@ -117,11 +117,15 @@ def delete():
 
 @app.route("/run_validate")
 def run_validate():
-    try:
-        subprocess.run(["python", "validate.py"], check=True)
-        return "<h2>✔ Validación ejecutada correctamente.</h2><br><a href='/'>Volver</a>"
-    except Exception as e:
-        return f"<h2>❌ Error ejecutando validate.py</h2><pre>{e}</pre>"
+    result = subprocess.run(
+        ["python", "validate.py"],
+        capture_output=True, text=True,
+        env={**os.environ, "PYTHONIOENCODING": "utf-8"}
+    )
+    if result.returncode == 0:
+        return "<h2>Validacion ejecutada correctamente.</h2><br><a href='/'>Volver</a>"
+    else:
+        return f"<h2>Error ejecutando validate.py</h2><pre>{result.stderr or result.stdout}</pre><br><a href='/'>Volver</a>"
 
 
 @app.route("/open_report")
