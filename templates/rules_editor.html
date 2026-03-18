@@ -980,8 +980,9 @@ function showToast(msg, type) {
     t.className = "toast";
     t.textContent = msg;
     if (type === "error") t.style.background = "#EF4444";
+    else if (type === "warn") t.style.background = "#F59E0B";
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 3000);
+    setTimeout(() => t.remove(), 4000);
 }
 
 // ---- UPLOAD DE ARCHIVO ----
@@ -1024,6 +1025,18 @@ document.getElementById("uploadInput").addEventListener("change", function() {
     // Limpiar input para permitir subir el mismo archivo de nuevo
     this.value = "";
 });
+
+// ---- MENSAJES DE ESTADO (desde query param) ----
+(function() {
+    const p = new URLSearchParams(window.location.search);
+    const msg = p.get("msg");
+    if (msg === "duplicate") {
+        showToast("La regla ya existe y es idéntica, no se realizaron cambios.", "warn");
+    } else if (msg === "merged") {
+        showToast("Reglas combinadas: se agregaron los nuevos criterios a la regla existente.");
+    }
+    if (msg) history.replaceState({}, "", "/");
+})();
 
 // ---- TEMA ----
 const toggle = document.getElementById("themeToggle");

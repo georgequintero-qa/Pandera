@@ -142,10 +142,46 @@ def save():
     column       = request.form["column"]
     natural_rule = request.form["natural_rule"]
     new_rule     = generate_rule(column, natural_rule)
+    new_col      = new_rule[column]
     rules        = load_rules()
-    rules.update(new_rule)
+
+    if column not in rules:
+        # Columna nueva — guardar directamente
+        rules[column] = new_col
+        save_rules(rules)
+        return redirect("/")
+
+    existing = rules[column]
+
+    # Comparar ignorando el campo description
+    def _comparable(r):
+        return {k: v for k, v in r.items() if k != "description"}
+
+    if _comparable(existing) == _comparable(new_col):
+        # Regla idéntica — no hacer nada
+        return redirect("/?msg=duplicate")
+
+    # Regla diferente — combinar campos no-nulos / no-default del nuevo
+    merged = dict(existing)
+    NONE_FIELDS = {"regex", "min_length", "max_length", "allowed_values",
+                   "numeric_range", "date_min", "date_max", "business_rule", "conditional_rule"}
+
+    for key, val in new_col.items():
+        if key == "description":
+            old_desc = merged.get("description", "") or ""
+            new_desc = val or ""
+            if new_desc and new_desc not in old_desc:
+                merged["description"] = (old_desc + " | " + new_desc).strip(" | ")
+        elif key in NONE_FIELDS and val is not None:
+            merged[key] = val
+        elif key == "nullable" and val is False:
+            merged["nullable"] = False
+        elif key == "unique" and val is True:
+            merged["unique"] = True
+
+    rules[column] = merged
     save_rules(rules)
-    return redirect("/")
+    return redirect("/?msg=merged")
 
 
 @app.route("/delete", methods=["POST"])
