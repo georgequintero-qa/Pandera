@@ -127,6 +127,26 @@ def run_validate_ajax():
         return jsonify({"ok": False, "error": result.stderr or result.stdout})
 
 
+@app.route("/preview")
+def preview():
+    path = get_active_file()
+    if not path or not os.path.exists(path):
+        return jsonify({"error": "No hay archivo activo o no existe."})
+    try:
+        if path.endswith(".xlsx"):
+            df = pd.read_excel(path, dtype=str, nrows=10)
+        else:
+            df = pd.read_csv(path, sep=",", dtype=str, engine="python",
+                             on_bad_lines="skip", nrows=10)
+        df = df.fillna("")
+        return jsonify({
+            "columns": list(df.columns),
+            "rows": df.values.tolist()
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)})
+
+
 @app.route("/report")
 def open_report():
     return send_file(os.path.abspath("reporte_validacion.html"))

@@ -315,6 +315,42 @@ input:checked + .slider:before { transform: translateX(22px); }
     color: var(--label-color);
     font-size: 14px;
 }
+
+/* ---- PREVIEW TABLE ---- */
+.preview-wrap {
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.preview-table th {
+    padding: 8px 12px;
+    background: var(--th-bg);
+    color: var(--th-text);
+    font-weight: 600;
+    text-align: left;
+    position: sticky;
+    top: 0;
+}
+
+.preview-table td {
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--border);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--text);
+}
+
+.preview-table tr:last-child td { border-bottom: none; }
+.preview-table tr:hover td { background: rgba(59,130,246,0.07); }
 </style>
 </head>
 <body>
@@ -363,6 +399,19 @@ input:checked + .slider:before { transform: translateX(22px); }
             Archivo actual: <strong>{{ active_file }}</strong>
         </p>
     {% endif %}
+</div>
+
+<!-- PREVIEW CSV -->
+<div class="card" id="previewCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h2 style="margin:0;">👁 Vista previa del archivo</h2>
+        <button class="btn btn-primary" style="padding:6px 14px;font-size:12px;" onclick="cargarPreview()">
+            ↻ Cargar
+        </button>
+    </div>
+    <div id="previewContent">
+        <div class="empty">Haz clic en "Cargar" para ver las primeras 10 filas.</div>
+    </div>
 </div>
 
 <!-- FORMULARIO -->
@@ -526,6 +575,41 @@ fileOptions.forEach(opt => {
         fileTrigger.classList.remove("open");
     });
 });
+
+// ---- PREVIEW CSV ----
+function cargarPreview() {
+    const content = document.getElementById("previewContent");
+    content.innerHTML = '<div class="empty">Cargando...</div>';
+
+    fetch("/preview")
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                content.innerHTML = `<div class="empty" style="color:#FCA5A5;">${data.error}</div>`;
+                return;
+            }
+
+            let html = '<div class="preview-wrap"><table class="preview-table"><thead><tr>';
+            data.columns.forEach(col => {
+                html += `<th title="${col}">${col}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            data.rows.forEach(row => {
+                html += '<tr>';
+                row.forEach(cell => {
+                    const val = cell === null || cell === undefined ? '' : String(cell);
+                    html += `<td title="${val}">${val || '<span style="opacity:.4">—</span>'}</td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table></div>';
+            html += `<p style="margin-top:8px;font-size:11px;color:var(--label-color);">Mostrando primeras ${data.rows.length} filas · ${data.columns.length} columnas</p>`;
+            content.innerHTML = html;
+        })
+        .catch(() => {
+            content.innerHTML = '<div class="empty" style="color:#FCA5A5;">Error al cargar preview.</div>';
+        });
+}
 
 // ---- VALIDACION AJAX ----
 function ejecutarValidacion() {
