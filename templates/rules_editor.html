@@ -395,11 +395,37 @@ input:checked + .slider:before { transform: translateX(22px); }
     background: var(--th-bg);
 }
 
-/* Barra de progreso de carga */
-.edit-progress {
+/* ---- INDICADOR DE REGISTROS ---- */
+.data-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(59,130,246,0.15);
+    border: 1px solid rgba(59,130,246,0.35);
+    font-size: 12px;
+    color: #93C5FD;
+}
+.stat-badge strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+.stat-note {
     font-size: 11px;
     color: var(--label-color);
-    padding: 6px 0 2px;
+}
+.light-mode .stat-badge {
+    background: #DBEAFE;
+    border-color: #93C5FD;
+    color: #1D4ED8;
 }
 
 .edit-toolbar {
@@ -673,6 +699,10 @@ fileOptions.forEach(opt => {
 });
 
 // ---- PREVIEW CSV ----
+function fmtNum(n) {
+    return n.toLocaleString("es-CO");
+}
+
 function cargarPreview() {
     const content = document.getElementById("previewContent");
     content.innerHTML = '<div class="empty">Cargando...</div>';
@@ -685,7 +715,19 @@ function cargarPreview() {
                 return;
             }
 
-            let html = '<div class="preview-wrap"><table class="preview-table"><thead><tr>';
+            const total = data.total ?? data.rows.length;
+            let html = `
+            <div class="data-stats">
+                <span class="stat-badge">
+                    <strong>${fmtNum(total)}</strong> registros
+                </span>
+                <span class="stat-badge">
+                    <strong>${data.columns.length}</strong> columnas
+                </span>
+                <span class="stat-note">Vista previa: primeras ${data.rows.length} filas</span>
+            </div>`;
+
+            html += '<div class="preview-wrap"><table class="preview-table"><thead><tr>';
             data.columns.forEach(col => {
                 html += `<th title="${col}">${col}</th>`;
             });
@@ -699,7 +741,6 @@ function cargarPreview() {
                 html += '</tr>';
             });
             html += '</tbody></table></div>';
-            html += `<p style="margin-top:8px;font-size:11px;color:var(--label-color);">Mostrando primeras ${data.rows.length} filas · ${data.columns.length} columnas</p>`;
             content.innerHTML = html;
         })
         .catch(() => {
@@ -783,7 +824,15 @@ function renderTablaEditable(data) {
     toolbar.innerHTML = `
         <button class="btn btn-success" style="padding:6px 14px;font-size:12px;" onclick="guardarEdicion()">💾 Guardar cambios</button>
         <button class="btn btn-danger"  style="padding:6px 14px;font-size:12px;" onclick="cancelarEdicion()">✕ Cancelar</button>
-        <span class="hint" id="editHint">Cargando filas... 0 / ${data.rows.length}</span>`;
+        <span class="hint" id="editHint">Cargando filas... 0 / ${fmtNum(data.rows.length)}</span>`;
+
+    // Indicador de registros
+    const stats = document.createElement("div");
+    stats.className = "data-stats";
+    stats.innerHTML = `
+        <span class="stat-badge"><strong>${fmtNum(data.rows.length)}</strong> registros</span>
+        <span class="stat-badge"><strong>${data.columns.length}</strong> columnas</span>
+        <span class="stat-note" id="editHint2">Cargando...</span>`;
 
     const wrap = document.createElement("div");
     wrap.className = "edit-wrap";
@@ -811,6 +860,7 @@ function renderTablaEditable(data) {
 
     content.innerHTML = "";
     content.appendChild(toolbar);
+    content.appendChild(stats);
     content.appendChild(wrap);
 
     // Renderizado por chunks — no bloquea el hilo principal
@@ -835,13 +885,17 @@ function renderTablaEditable(data) {
         tbody.appendChild(frag);
         idx = end;
 
-        const hint = document.getElementById("editHint");
+        const hint  = document.getElementById("editHint");
+        const hint2 = document.getElementById("editHint2");
         if (idx < data.rows.length) {
-            if (hint) hint.textContent = `Cargando filas... ${idx} / ${data.rows.length}`;
+            const txt = `Cargando filas... ${fmtNum(idx)} / ${fmtNum(data.rows.length)}`;
+            if (hint)  hint.textContent  = txt;
+            if (hint2) hint2.textContent = txt;
             setTimeout(renderChunk, 0);
         } else {
-            if (hint) hint.textContent =
-                `Haz clic en cualquier celda para editar · ${data.rows.length} filas · ${data.columns.length} columnas`;
+            const done = `Haz clic en cualquier celda para editar`;
+            if (hint)  hint.textContent  = done;
+            if (hint2) hint2.textContent = done;
         }
     }
 

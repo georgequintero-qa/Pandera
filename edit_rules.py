@@ -136,14 +136,15 @@ def preview():
         return jsonify({"error": "No hay archivo activo o no existe."})
     try:
         if path.endswith(".xlsx"):
-            df = pd.read_excel(path, dtype=str, nrows=10)
+            df_full = pd.read_excel(path, dtype=str)
         else:
-            df = pd.read_csv(path, sep=",", dtype=str, engine="python",
-                             on_bad_lines="skip", nrows=10)
-        df = df.fillna("")
+            df_full = pd.read_csv(path, sep=",", dtype=str, engine="python", on_bad_lines="skip")
+        total = len(df_full)
+        df    = df_full.head(10).fillna("")
         return jsonify({
             "columns": list(df.columns),
-            "rows": df.values.tolist()
+            "rows":    df.values.tolist(),
+            "total":   total
         })
     except Exception as e:
         return jsonify({"error": str(e)})
