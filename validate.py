@@ -26,9 +26,12 @@ LOGO_PATH = "./assets/logo.png"
 
 
 # ---------------------------------------------------------
-# LECTURA DEL CSV ROBUSTA (detección de codificación)
+# LECTURA ROBUSTA (CSV con detección de encoding, o Excel)
 # ---------------------------------------------------------
-def _read_csv_any_encoding(path):
+def _read_file(path):
+    if path.endswith(".xlsx"):
+        return pd.read_excel(path, dtype=str)
+    # CSV — prueba codificaciones en orden
     for enc in ("utf-8", "utf-8-sig", "latin-1", "cp1252", "iso-8859-1"):
         try:
             return pd.read_csv(
@@ -48,7 +51,7 @@ def _read_csv_any_encoding(path):
             continue
     raise ValueError(f"No se pudo leer '{path}' con ninguna codificación conocida.")
 
-df = _read_csv_any_encoding(FILE_PATH)
+df = _read_file(FILE_PATH)
 
 df = df.astype(str)
 
