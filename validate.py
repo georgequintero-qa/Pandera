@@ -26,20 +26,29 @@ LOGO_PATH = "./assets/logo.png"
 
 
 # ---------------------------------------------------------
-# LECTURA DEL CSV ROBUSTA
+# LECTURA DEL CSV ROBUSTA (detección de codificación)
 # ---------------------------------------------------------
-df = pd.read_csv(
-    FILE_PATH,
-    sep=",",
-    dtype=str,
-    engine="python",
-    quotechar=None,
-    quoting=3,
-    escapechar="\\",
-    keep_default_na=False,
-    na_values=[],
-    on_bad_lines="skip"
-)
+def _read_csv_any_encoding(path):
+    for enc in ("utf-8", "utf-8-sig", "latin-1", "cp1252", "iso-8859-1"):
+        try:
+            return pd.read_csv(
+                path,
+                sep=",",
+                dtype=str,
+                engine="python",
+                encoding=enc,
+                quotechar=None,
+                quoting=3,
+                escapechar="\\",
+                keep_default_na=False,
+                na_values=[],
+                on_bad_lines="skip"
+            )
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f"No se pudo leer '{path}' con ninguna codificación conocida.")
+
+df = _read_csv_any_encoding(FILE_PATH)
 
 df = df.astype(str)
 

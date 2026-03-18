@@ -29,6 +29,17 @@ def save_config(cfg):
 def get_active_file():
     return load_config().get("active_file", "")
 
+def read_csv_any_encoding(path, **kwargs):
+    """Intenta leer el CSV con UTF-8, Latin-1 y cp1252 antes de fallar."""
+    for enc in ("utf-8", "utf-8-sig", "latin-1", "cp1252", "iso-8859-1"):
+        try:
+            return pd.read_csv(path, sep=",", dtype=str, engine="python",
+                               encoding=enc, on_bad_lines="skip", **kwargs)
+        except UnicodeDecodeError:
+            continue
+    raise ValueError(f"No se pudo leer '{path}' con ninguna codificación conocida.")
+
+
 def list_data_files():
     """Devuelve todos los CSV y Excel del directorio, excluyendo reportes/errores."""
     exclude = {"reporte_validacion.xlsx", "errores_validacion.csv"}
@@ -51,7 +62,7 @@ def load_columns():
         if path.endswith(".xlsx"):
             df = pd.read_excel(path, dtype=str)
         else:
-            df = pd.read_csv(path, sep=",", dtype=str, engine="python", on_bad_lines="skip")
+            df = read_csv_any_encoding(path)
         return list(df.columns)
     except Exception:
         return []
@@ -168,7 +179,7 @@ def preview():
         if path.endswith(".xlsx"):
             df_full = pd.read_excel(path, dtype=str)
         else:
-            df_full = pd.read_csv(path, sep=",", dtype=str, engine="python", on_bad_lines="skip")
+            df_full = read_csv_any_encoding(path)
         total = len(df_full)
         df    = df_full.head(10).fillna("")
         return jsonify({
@@ -189,7 +200,7 @@ def get_data():
         if path.endswith(".xlsx"):
             df = pd.read_excel(path, dtype=str)
         else:
-            df = pd.read_csv(path, sep=",", dtype=str, engine="python", on_bad_lines="skip")
+            df = read_csv_any_encoding(path)
         df = df.fillna("")
         return jsonify({
             "columns": list(df.columns),
