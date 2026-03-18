@@ -1,10 +1,9 @@
-from flask import Flask, render_template, request, redirect, jsonify
+from flask import Flask, render_template, request, redirect, jsonify, send_file
 import json
 import pandas as pd
 import os
 import glob
 import subprocess
-import webbrowser
 from generate_rule_ai import generate_rule
 
 app = Flask(__name__)
@@ -128,11 +127,9 @@ def run_validate_ajax():
         return jsonify({"ok": False, "error": result.stderr or result.stdout})
 
 
-@app.route("/open_report")
+@app.route("/report")
 def open_report():
-    report_path = os.path.abspath("reporte_validacion.html")
-    webbrowser.open(f"file:///{report_path}")
-    return "<h2>📄 Reporte abierto en navegador.</h2><br><a href='/'>Volver</a>"
+    return send_file(os.path.abspath("reporte_validacion.html"))
 
 
 if __name__ == "__main__":
