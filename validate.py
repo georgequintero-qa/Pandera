@@ -9,7 +9,16 @@ import os
 # ---------------------------------------------------------
 # CONFIG
 # ---------------------------------------------------------
-FILE_PATH = "multas-transito-migration.debt.csv"
+import json as _json
+
+def _get_active_file():
+    try:
+        with open("config.json", encoding="utf-8") as _f:
+            return _json.load(_f).get("active_file", "multas-transito-migration.debt.csv")
+    except Exception:
+        return "multas-transito-migration.debt.csv"
+
+FILE_PATH = _get_active_file()
 REPORT_FILE = "reporte_validacion.html"
 ERROR_EXPORT = "errores_validacion.csv"
 EXCEL_EXPORT = "reporte_validacion.xlsx"

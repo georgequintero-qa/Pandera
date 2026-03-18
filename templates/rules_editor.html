@@ -325,6 +325,29 @@ input:checked + .slider:before { transform: translateX(22px); }
 <h1>🤖 Editor Inteligente de Reglas</h1>
 <p class="subtitle">Motor IA Híbrido · Claude → GPT → Local</p>
 
+<!-- SELECTOR DE ARCHIVO -->
+<div class="card">
+    <h2>📂 Archivo activo</h2>
+    <form action="/set_file" method="POST" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+        <div style="flex:1;min-width:200px;">
+            <label>Selecciona el archivo a validar:</label>
+            <select name="active_file" style="width:100%;padding:10px 14px;border-radius:8px;
+                border:1px solid var(--input-border);background:var(--input-bg);
+                color:var(--text);font-size:14px;outline:none;">
+                {% for f in data_files %}
+                    <option value="{{ f }}" {% if f == active_file %}selected{% endif %}>{{ f }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-bottom:0;">✔ Aplicar</button>
+    </form>
+    {% if active_file %}
+        <p style="margin-top:10px;font-size:12px;color:var(--label-color);">
+            Archivo actual: <strong>{{ active_file }}</strong>
+        </p>
+    {% endif %}
+</div>
+
 <!-- FORMULARIO -->
 <div class="card">
     <h2>✨ Crear regla con IA</h2>
