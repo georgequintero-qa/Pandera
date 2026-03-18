@@ -80,7 +80,7 @@ label {
     font-weight: 600;
 }
 
-select, textarea {
+textarea {
     width: 100%;
     padding: 10px 14px;
     border-radius: 8px;
@@ -91,14 +91,102 @@ select, textarea {
     margin-bottom: 16px;
     transition: background 0.3s, border 0.3s, color 0.3s;
     outline: none;
+    resize: vertical;
 }
 
-select:focus, textarea:focus {
+textarea:focus {
     border-color: #3B82F6;
     box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
 }
 
-textarea { resize: vertical; }
+/* ---- DROPDOWN PERSONALIZADO ---- */
+.custom-select-wrapper {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.custom-select-trigger {
+    width: 100%;
+    padding: 10px 36px 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.3s, border 0.3s, color 0.3s;
+    user-select: none;
+}
+
+.custom-select-trigger:after {
+    content: "▾";
+    font-size: 16px;
+    color: var(--label-color);
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+.custom-select-trigger:hover,
+.custom-select-trigger.open {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+}
+
+.custom-select-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: var(--card-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.custom-select-dropdown.open { display: block; }
+
+.custom-select-search {
+    width: 100%;
+    padding: 8px 12px;
+    border: none;
+    border-bottom: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    border-radius: 8px 8px 0 0;
+}
+
+.custom-select-option {
+    padding: 9px 14px;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.custom-select-option:hover,
+.custom-select-option.selected {
+    background: rgba(59,130,246,0.2);
+    color: #93C5FD;
+}
+
+.light-mode .custom-select-option:hover,
+.light-mode .custom-select-option.selected {
+    background: #DBEAFE;
+    color: #1D4ED8;
+}
+
+/* hidden real select */
+select.hidden-select { display: none; }
 
 /* ---- BOTONES ---- */
 .btn {
@@ -243,11 +331,23 @@ input:checked + .slider:before { transform: translateX(22px); }
     <form action="/save" method="POST">
 
         <label>Columna:</label>
-        <select name="column">
+        <select name="column" id="realSelect" class="hidden-select">
             {% for col in columns %}
                 <option value="{{ col }}">{{ col }}</option>
             {% endfor %}
         </select>
+        <div class="custom-select-wrapper" id="customSelectWrapper">
+            <div class="custom-select-trigger" id="selectTrigger">
+                {% if columns %}{{ columns[0] }}{% else %}Selecciona una columna{% endif %}
+            </div>
+            <div class="custom-select-dropdown" id="selectDropdown">
+                <input type="text" class="custom-select-search" id="selectSearch" placeholder="Buscar columna...">
+                {% for col in columns %}
+                    <div class="custom-select-option {% if loop.first %}selected{% endif %}"
+                         data-value="{{ col }}">{{ col }}</div>
+                {% endfor %}
+            </div>
+        </div>
 
         <label>Describe la regla en lenguaje natural:</label>
         <textarea name="natural_rule" rows="3"
@@ -319,6 +419,50 @@ input:checked + .slider:before { transform: translateX(22px); }
 </div>
 
 <script>
+// ---- DROPDOWN PERSONALIZADO ----
+const trigger   = document.getElementById("selectTrigger");
+const dropdown  = document.getElementById("selectDropdown");
+const search    = document.getElementById("selectSearch");
+const realSel   = document.getElementById("realSelect");
+const options   = document.querySelectorAll(".custom-select-option");
+
+trigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown.classList.toggle("open");
+    trigger.classList.toggle("open", isOpen);
+    if (isOpen) { search.value = ""; filterOptions(""); search.focus(); }
+});
+
+document.addEventListener("click", () => {
+    dropdown.classList.remove("open");
+    trigger.classList.remove("open");
+});
+
+search.addEventListener("input", () => filterOptions(search.value));
+search.addEventListener("click", e => e.stopPropagation());
+
+function filterOptions(q) {
+    options.forEach(opt => {
+        opt.style.display = opt.dataset.value.toLowerCase().includes(q.toLowerCase()) ? "" : "none";
+    });
+}
+
+options.forEach(opt => {
+    opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        options.forEach(o => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        trigger.textContent = opt.dataset.value;
+        trigger.dataset.value = opt.dataset.value;
+        realSel.value = opt.dataset.value;
+        dropdown.classList.remove("open");
+        trigger.classList.remove("open");
+        // re-añadir el ▾
+        trigger.insertAdjacentHTML("beforeend", "");
+    });
+});
+
+// ---- TEMA ----
 const toggle = document.getElementById("themeToggle");
 
 // Cargar tema guardado
