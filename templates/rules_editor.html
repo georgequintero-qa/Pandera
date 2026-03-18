@@ -188,6 +188,14 @@ textarea:focus {
 /* hidden real select */
 select.hidden-select { display: none; }
 
+/* select nativo respeta el tema */
+select:not(.hidden-select) {
+    color-scheme: dark;
+}
+body.light-mode select:not(.hidden-select) {
+    color-scheme: light;
+}
+
 /* ---- BOTONES ---- */
 .btn {
     display: inline-flex;
