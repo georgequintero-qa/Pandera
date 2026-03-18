@@ -336,16 +336,25 @@ input:checked + .slider:before { transform: translateX(22px); }
 <!-- SELECTOR DE ARCHIVO -->
 <div class="card">
     <h2>📂 Archivo activo</h2>
-    <form action="/set_file" method="POST" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+    <form action="/set_file" method="POST" id="fileForm" style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
         <div style="flex:1;min-width:200px;">
             <label>Selecciona el archivo a validar:</label>
-            <select name="active_file" style="width:100%;padding:10px 14px;border-radius:8px;
-                border:1px solid var(--input-border);background:var(--input-bg);
-                color:var(--text);font-size:14px;outline:none;">
+            <select name="active_file" id="realFileSelect" class="hidden-select">
                 {% for f in data_files %}
                     <option value="{{ f }}" {% if f == active_file %}selected{% endif %}>{{ f }}</option>
                 {% endfor %}
             </select>
+            <div class="custom-select-wrapper" id="fileSelectWrapper">
+                <div class="custom-select-trigger" id="fileTrigger">
+                    {{ active_file or "Selecciona un archivo" }}
+                </div>
+                <div class="custom-select-dropdown" id="fileDropdown">
+                    {% for f in data_files %}
+                        <div class="custom-select-option {% if f == active_file %}selected{% endif %}"
+                             data-value="{{ f }}">{{ f }}</div>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
         <button type="submit" class="btn btn-primary" style="margin-bottom:0;">✔ Aplicar</button>
     </form>
@@ -490,6 +499,30 @@ options.forEach(opt => {
         trigger.classList.remove("open");
         // re-añadir el ▾
         trigger.insertAdjacentHTML("beforeend", "");
+    });
+});
+
+// ---- DROPDOWN ARCHIVO ----
+const fileTrigger  = document.getElementById("fileTrigger");
+const fileDropdown = document.getElementById("fileDropdown");
+const realFileSel  = document.getElementById("realFileSelect");
+const fileOptions  = document.querySelectorAll("#fileDropdown .custom-select-option");
+
+fileTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isOpen = fileDropdown.classList.toggle("open");
+    fileTrigger.classList.toggle("open", isOpen);
+});
+
+fileOptions.forEach(opt => {
+    opt.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fileOptions.forEach(o => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        fileTrigger.textContent = opt.dataset.value;
+        realFileSel.value = opt.dataset.value;
+        fileDropdown.classList.remove("open");
+        fileTrigger.classList.remove("open");
     });
 });
 
