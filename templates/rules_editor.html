@@ -657,6 +657,9 @@ if (localStorage.getItem("theme") === "light") {
     toggle.checked = true;
 }
 
+// Cargar preview automaticamente al abrir la pagina
+document.addEventListener("DOMContentLoaded", () => cargarPreview());
+
 toggle.addEventListener("change", () => {
     if (toggle.checked) {
         document.body.classList.add("light-mode");
