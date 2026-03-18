@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, jsonify
 import json
 import pandas as pd
 import os
@@ -115,17 +115,17 @@ def delete():
     return redirect("/")
 
 
-@app.route("/run_validate")
-def run_validate():
+@app.route("/run_validate_ajax")
+def run_validate_ajax():
     result = subprocess.run(
         ["python", "validate.py"],
         capture_output=True, text=True,
         env={**os.environ, "PYTHONIOENCODING": "utf-8"}
     )
     if result.returncode == 0:
-        return "<h2>Validacion ejecutada correctamente.</h2><br><a href='/'>Volver</a>"
+        return jsonify({"ok": True})
     else:
-        return f"<h2>Error ejecutando validate.py</h2><pre>{result.stderr or result.stdout}</pre><br><a href='/'>Volver</a>"
+        return jsonify({"ok": False, "error": result.stderr or result.stdout})
 
 
 @app.route("/open_report")
