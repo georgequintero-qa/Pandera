@@ -392,11 +392,10 @@ input:checked + .slider:before { transform: translateX(22px); }
                 </div>
             </div>
         </div>
-        <button type="submit" class="btn btn-primary" style="margin-bottom:0;">✔ Aplicar</button>
     </form>
     {% if active_file %}
         <p style="margin-top:10px;font-size:12px;color:var(--label-color);">
-            Archivo actual: <strong>{{ active_file }}</strong>
+            Archivo actual: <strong id="activeFileLabel">{{ active_file }}</strong>
         </p>
     {% endif %}
 </div>
@@ -573,6 +572,16 @@ fileOptions.forEach(opt => {
         realFileSel.value = opt.dataset.value;
         fileDropdown.classList.remove("open");
         fileTrigger.classList.remove("open");
+
+        // Guardar automáticamente y recargar preview
+        const label = document.getElementById("activeFileLabel");
+        const fd = new FormData();
+        fd.append("active_file", opt.dataset.value);
+        fetch("/set_file", { method: "POST", body: fd })
+            .then(() => {
+                if (label) label.textContent = opt.dataset.value;
+                cargarPreview();
+            });
     });
 });
 

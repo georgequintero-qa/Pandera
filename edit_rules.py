@@ -91,6 +91,8 @@ def set_file():
     cfg = load_config()
     cfg["active_file"] = request.form["active_file"]
     save_config(cfg)
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify({"ok": True})
     return redirect("/")
 
 
