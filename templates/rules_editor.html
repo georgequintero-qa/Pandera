@@ -666,8 +666,7 @@ if (localStorage.getItem("theme") === "light") {
     toggle.checked = true;
 }
 
-// Cargar preview automaticamente al abrir la pagina
-document.addEventListener("DOMContentLoaded", () => cargarPreview());
+// Preview solo carga cuando el usuario selecciona un archivo
 
 toggle.addEventListener("change", () => {
     if (toggle.checked) {
