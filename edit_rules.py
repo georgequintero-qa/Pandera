@@ -1,4 +1,5 @@
 from flask import Flask, render_template, request, redirect, jsonify, send_file
+from werkzeug.utils import secure_filename
 import json
 import pandas as pd
 import os
@@ -215,6 +216,22 @@ def save_data():
         return jsonify({"ok": True})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)})
+
+
+@app.route("/upload", methods=["POST"])
+def upload():
+    f = request.files.get("file")
+    if not f or f.filename == "":
+        return jsonify({"ok": False, "error": "No se recibió ningún archivo."})
+    name = secure_filename(f.filename)
+    if not (name.endswith(".csv") or name.endswith(".xlsx")):
+        return jsonify({"ok": False, "error": "Solo se permiten archivos CSV o Excel (.xlsx)."})
+    f.save(name)
+    # Activar automáticamente el archivo subido
+    cfg = load_config()
+    cfg["active_file"] = name
+    save_config(cfg)
+    return jsonify({"ok": True, "filename": name})
 
 
 @app.route("/report")
