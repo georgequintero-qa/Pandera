@@ -57,17 +57,46 @@ def load_columns():
 
 
 # -------------------------------------------------------
-# Reglas
+# Reglas — estructura por archivo: { "file.csv": { col: rule, ... } }
 # -------------------------------------------------------
-def load_rules():
+def _load_all_rules():
     if not os.path.exists(RULES_FILE):
         return {}
     with open(RULES_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
 
-def save_rules(rules):
+def _save_all_rules(all_rules):
     with open(RULES_FILE, "w", encoding="utf-8") as f:
-        json.dump(rules, f, indent=4, ensure_ascii=False)
+        json.dump(all_rules, f, indent=4, ensure_ascii=False)
+
+def _migrate_if_needed():
+    """Si rules.json tiene el formato plano antiguo, lo migra al nuevo."""
+    if not os.path.exists(RULES_FILE):
+        return
+    with open(RULES_FILE, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if not data:
+        return
+    first_val = next(iter(data.values()))
+    if isinstance(first_val, dict) and "type" in first_val:
+        active = get_active_file() or "default"
+        _save_all_rules({active: data})
+
+_migrate_if_needed()
+
+def load_rules():
+    active = get_active_file()
+    if not active:
+        return {}
+    return _load_all_rules().get(active, {})
+
+def save_rules(rules):
+    active = get_active_file()
+    if not active:
+        return
+    all_rules = _load_all_rules()
+    all_rules[active] = rules
+    _save_all_rules(all_rules)
 
 
 # -------------------------------------------------------

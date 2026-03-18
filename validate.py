@@ -52,13 +52,25 @@ df = df.fillna("")
 
 
 # ---------------------------------------------------------
-# CARGAR REGLAS
+# CARGAR REGLAS — por archivo activo
 # ---------------------------------------------------------
 if not os.path.exists("rules.json"):
-    raise Exception("❌ ERROR: rules.json no existe.")
+    raise Exception("[FAIL] ERROR: rules.json no existe.")
 
 with open("rules.json", encoding="utf-8") as f:
-    rules = json.load(f)
+    _all_rules = json.load(f)
+
+# Detectar formato: plano (legado) vs por archivo (nuevo)
+_first = next(iter(_all_rules.values()), {}) if _all_rules else {}
+if isinstance(_first, dict) and "type" in _first:
+    # Formato legado — reglas planas sin clave de archivo
+    rules = _all_rules
+else:
+    # Formato nuevo — reglas indexadas por nombre de archivo
+    rules = _all_rules.get(FILE_PATH, {})
+
+if not rules:
+    raise Exception(f"[FAIL] No hay reglas definidas para '{FILE_PATH}'.")
 
 
 # ---------------------------------------------------------
