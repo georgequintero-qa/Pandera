@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Editor de Reglas IA Híbrida</title>
+
+<style>
+    body { font-family: Arial; background: #eef2f7; padding: 30px; }
+    .card { background: white; padding: 20px; border-radius: 10px;
+            width: 600px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); margin-bottom: 20px;}
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 6px;
+                              border: 1px solid #ccc; margin-bottom: 15px; }
+    button { padding: 10px 20px; background: #3498db; color: white; border: none;
+             border-radius: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>🤖 Editor Inteligente de Reglas (IA Híbrida)</h1>
+
+<!-- FORMULARIO GENERAL -->
+<div class="card">
+<form action="/save" method="POST">
+
+    <label><strong>Columna:</strong></label>
+    <select name="column">
+        {% for col in columns %}
+            <option value="{{ col }}">{{ col }}</option>
+        {% endfor %}
+    </select>
+
+    <label><strong>Escribe la regla en lenguaje natural:</strong></label>
+    <textarea name="natural_rule" rows="4" placeholder="Ej: La columna debe ser numérica y no nula."></textarea>
+
+    <button type="submit">✨ Generar Regla con IA</button>
+</form>
+</div>
+
+<!-- ACCIONES -->
+<div class="card">
+    <h2>⚙️ Acciones</h2>
+
+    <a href="/run_validate">
+        <button style="background:#27ae60; margin-bottom:10px;">▶ Ejecutar Validación</button>
+    </a>
+
+    <a href="/open_report">
+        <button style="background:#8e44ad;">📄 Abrir Reporte HTML</button>
+    </a>
+</div>
+
+<!-- REGLAS EXISTENTES -->
+<div class="card">
+    <h2>📋 Reglas Actuales</h2>
+
+    {% if rules %}
+        {% for col, rule in rules.items() %}
+            <p><strong>{{ col }}:</strong> {{ rule }}</p>
+        {% endfor %}
+    {% else %}
+        <p>No hay reglas definidas.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>

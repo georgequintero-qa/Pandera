@@ -1,0 +1,295 @@
+{
+  "expedient_number": {
+    "type": "string",
+    "regex": "^[0-9]+$",
+    "nullable": false,
+    "unique": true,
+    "min_length": 7,
+    "max_length": 9,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante exp_not_null: El número de Expediente no debe ser Nulo. Bloqueante exp_unique: El número de Expediente debe ser único. Bloqueante exp_length_in_range: Debe tener entre 7 y 9 caracteres. Bloqueante exp_match_required_regex: Debe seguir el patrón ^[0-9]+$ (solo números)."
+  },
+
+  "exec_title_number": {
+    "type": "string",
+    "regex": "^\\d+$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante exec_title_not_null: El número del Título Ejecutivo no debe ser Nulo. Bloqueante exec_title_match_required_regex: El número del Título Ejecutivo debe seguir el patrón ^\\d+$ (solo números, por ejemplo XXXXXXXX)."
+  },
+
+  "gen_date": {
+    "type": "string",
+    "regex": "^\\d{4}-\\d{2}-\\d{2}$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante gen_date_not_null: La fecha de Generación del Título Ejecutivo no debe ser Nula. Bloqueante gen_date_match_required_regex: La fecha de Generación debe cumplir el formato AAAA-MM-DD (Regex: ^\\d{4}-\\d{2}-\\d{2}$)."
+  },
+
+  "payment_due_date": {
+    "type": "string",
+    "regex": "^\\d{4}-\\d{2}-\\d{2}$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante payment_due_date_not_null: La fecha de Vencimiento del Título Ejecutivo no debe ser Nula. Bloqueante payment_due_date_match_required_regex: Debe cumplir el formato AAAA-MM-DD (Regex: ^\\d{4}-\\d{2}-\\d{2}$)."
+  },
+
+  "inf_number": {
+    "type": "string",
+    "regex": "^P?\\d{20}$",
+    "nullable": false,
+    "unique": false,
+    "min_length": 20,
+    "max_length": 21,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante inf_numb_not_null: El número de registro de la infracción no debe ser Nulo. Bloqueante inf_numb_length_in_range: Debe tener entre 20 y 21 caracteres. Bloqueante inf_numb_match_required_regex: Debe seguir el patrón ^P?\\d{20}$ (ej. PXXXXXXXXXXXXXXXXXXXXXXXXXXXX o XXXXXXXXXXXXXXXXXXXX)."
+  },
+
+  "inf_date": {
+    "type": "string",
+    "regex": "^\\d{4}-\\d{2}-\\d{2}$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante inf_date_not_null: La fecha de la infracción no debe ser Nula. Bloqueante inf_date_match_required_regex: Debe cumplir el formato AAAA-MM-DD (Regex: ^\\d{4}-\\d{2}-\\d{2}$)."
+  },
+
+  "inf_name": {
+    "type": "string",
+    "regex": "(?i)^[a-záéíóúüñ]+(?: [a-záéíóúüñ]+)*$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante inf_name_not_null: El nombre del infractor no debe ser Nulo. Bloqueante inf_name_match_required_regex: Debe contener solo letras y espacios simples (Regex: (?i)^[a-záéíóúüñ]+(?: [a-záéíóúüñ]+)*$)."
+  },
+
+  "id_type": {
+    "type": "string",
+    "regex": null,
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": ["CC", "cc", "NIT", "CE", "P"],
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante id_type_not_null: El Tipo de Documento de Identidad no debe ser Nulo. Bloqueante id_type_valid: El valor debe estar en ['CC','cc','NIT','CE','P']."
+  },
+
+  "id_number": {
+    "type": "string",
+    "regex": "^[0-9]+$",
+    "nullable": false,
+    "unique": false,
+    "min_length": 8,
+    "max_length": 13,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante id_number_not_null: El número del Documento de Identidad no debe ser Nulo. No Bloqueante id_number_length_in_range: Debe tener entre 8 y 13 caracteres. Bloqueante id_number_match_required_regex: Debe contener solo números (Regex: ^[0-9]+$)."
+  },
+
+  "address": {
+    "type": "string",
+    "regex": null,
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "No Bloqueante address_not_null: La Dirección del infractor no debe ser Nula."
+  },
+
+  "not_city": {
+    "type": "string",
+    "regex": "(?i)^[a-záéíóúüñ]+(?: [a-záéíóúüñ]+)*$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "No Bloqueante not_city_not_null: La Ciudad de Notificación no debe ser Nula. No Bloqueante not_city_match_regex: Debe contener solo letras y espacios simples (Regex: (?i)^[a-záéíóúüñ]+(?: [a-záéíóúüñ]+)*$)."
+  },
+
+  "email": {
+    "type": "string",
+    "regex": null,
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "No Bloqueante email_not_null: El Correo Electrónico del Infractor no debe ser Nulo."
+  },
+
+  "phone_number": {
+    "type": "string",
+    "regex": "^[0-9]+$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "No Bloqueante phone_number_not_null: El número del Teléfono de Contacto del Infractor no debe ser Nulo. No Bloqueante phone_number_match_regex: Debe contener solo dígitos (Regex: ^[0-9]+$)."
+  },
+
+  "capital_amount": {
+    "type": "string",
+    "regex": "^[0-9]+(?:\\.[0-9]+)?$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": null,
+    "conditional_rule": null,
+    "description": "Bloqueante capital_not_null: El valor del Capital del Título Ejecutivo no debe ser Nulo. Bloqueante capital_match_regex: Debe seguir el patrón ^[0-9]+(?:\\.[0-9]+)?$ (solo números enteros o decimales)."
+  },
+
+  "amount_to_pay": {
+    "type": "number",
+    "regex": null,
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": {
+      "min": 0.01,
+      "max": 20000000
+    },
+    "date_min": null,
+    "date_max": null,
+    "business_rule": "Bloqueante expedient_with_debt: No debe migrarse ningún expediente sin Deuda, con Saldo a Favor o con Deuda igual a 0.",
+    "conditional_rule": null,
+    "description": "Bloqueante amount_to_pay_between: El monto debe ser mayor a 0 y menor o igual a 20.000.000 COP."
+  },
+
+  "validity_year": {
+    "type": "number",
+    "regex": null,
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "numeric_range": {
+      "min": null,
+      "max": 2025
+    },
+    "allowed_values": null,
+    "date_min": null,
+    "date_max": null,
+    "business_rule": "Bloqueante valid_validity_year: El año de vigencia no debe ser mayor al año actual.",
+    "conditional_rule": null,
+    "description": "Bloqueante validity_year_max: Año máximo permitido: 2025."
+  },
+
+  "start_date_validity": {
+    "type": "string",
+    "regex": "^\\d{4}-\\d{2}-\\d{2}$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": "2023-06-29",
+    "business_rule": "Bloqueante valid_start_date_validity: No se permiten fechas futuras. Cualquier fecha >= 30/06/2023 se considera futura.",
+    "conditional_rule": null,
+    "description": "Bloqueante start_date_validity_max: La fecha no puede ser mayor o igual al 2023-06-30."
+  },
+
+  "end_date_validity": {
+    "type": "string",
+    "regex": "^\\d{4}-\\d{2}-\\d{2}$",
+    "nullable": false,
+    "unique": false,
+    "min_length": null,
+    "max_length": null,
+    "allowed_values": null,
+    "numeric_range": null,
+    "date_min": null,
+    "date_max": "2023-06-29",
+    "business_rule": "Bloqueante valid_end_date_validity: No se permiten fechas futuras. Cualquier fecha >= 30/06/2023 se considera futura.",
+    "conditional_rule": null,
+    "description": "Bloqueante end_date_validity_max: La fecha no puede ser mayor o igual al 2023-06-30."
+  }
+}
