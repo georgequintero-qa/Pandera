@@ -73,6 +73,50 @@ for col, rule in rules.items():
     if rule.get("allowed_values"):
         checks.append(Check.isin(rule["allowed_values"]))
 
+    if rule.get("numeric_range"):
+        lo, hi = rule["numeric_range"]
+        if lo is not None and hi is not None:
+            checks.append(Check(
+                lambda s, a=lo, b=hi: s.apply(
+                    lambda x: str(x).replace(",", "").strip() == "" or
+                    (lambda v: a <= v <= b)(float(str(x).replace(",", "")))
+                ),
+                name=f"numeric_range[{lo},{hi}]"
+            ))
+        elif lo is not None:
+            checks.append(Check(
+                lambda s, a=lo: s.apply(
+                    lambda x: str(x).strip() == "" or float(str(x).replace(",", "")) >= a
+                ),
+                name=f"numeric_min[{lo}]"
+            ))
+        elif hi is not None:
+            checks.append(Check(
+                lambda s, b=hi: s.apply(
+                    lambda x: str(x).strip() == "" or float(str(x).replace(",", "")) <= b
+                ),
+                name=f"numeric_max[{hi}]"
+            ))
+
+    if rule.get("date_min"):
+        from datetime import date
+        dmin = rule["date_min"]
+        checks.append(Check(
+            lambda s, d=dmin: s.apply(
+                lambda x: str(x).strip() == "" or str(x) >= d
+            ),
+            name=f"date_min[{dmin}]"
+        ))
+
+    if rule.get("date_max"):
+        dmax = rule["date_max"]
+        checks.append(Check(
+            lambda s, d=dmax: s.apply(
+                lambda x: str(x).strip() == "" or str(x) <= d
+            ),
+            name=f"date_max[{dmax}]"
+        ))
+
     if rule.get("unique"):
         checks.append(Check(lambda s: s.is_unique, name="unique"))
 
