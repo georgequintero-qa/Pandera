@@ -149,6 +149,44 @@ def preview():
         return jsonify({"error": str(e)})
 
 
+@app.route("/data")
+def get_data():
+    path = get_active_file()
+    if not path or not os.path.exists(path):
+        return jsonify({"error": "No hay archivo activo o no existe."})
+    try:
+        if path.endswith(".xlsx"):
+            df = pd.read_excel(path, dtype=str)
+        else:
+            df = pd.read_csv(path, sep=",", dtype=str, engine="python", on_bad_lines="skip")
+        df = df.fillna("")
+        return jsonify({
+            "columns": list(df.columns),
+            "rows": df.values.tolist()
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)})
+
+
+@app.route("/save_data", methods=["POST"])
+def save_data():
+    data    = request.get_json()
+    columns = data.get("columns", [])
+    rows    = data.get("rows", [])
+    path    = get_active_file()
+    if not path:
+        return jsonify({"ok": False, "error": "No hay archivo activo."})
+    try:
+        df = pd.DataFrame(rows, columns=columns)
+        if path.endswith(".xlsx"):
+            df.to_excel(path, index=False)
+        else:
+            df.to_csv(path, index=False, encoding="utf-8-sig")
+        return jsonify({"ok": True})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)})
+
+
 @app.route("/report")
 def open_report():
     return send_file(os.path.abspath("reporte_validacion.html"))
