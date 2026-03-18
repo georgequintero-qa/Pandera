@@ -5,48 +5,260 @@
 <title>Editor de Reglas IA Híbrida</title>
 
 <style>
-    body { font-family: Arial; background: #eef2f7; padding: 30px; }
-    .card { background: white; padding: 20px; border-radius: 10px;
-            width: 600px; box-shadow: 0 3px 10px rgba(0,0,0,0.2); margin-bottom: 20px;}
-    input, textarea, select { width: 100%; padding: 10px; border-radius: 6px;
-                              border: 1px solid #ccc; margin-bottom: 15px; }
-    button { padding: 10px 20px; background: #3498db; color: white; border: none;
-             border-radius: 6px; cursor: pointer; }
+/* ---- VARIABLES DE TEMA ---- */
+:root {
+    --bg: #0D1117;
+    --text: #E5E7EB;
+    --card-bg: rgba(255,255,255,0.05);
+    --border: rgba(59,130,246,0.3);
+    --input-bg: rgba(255,255,255,0.07);
+    --input-border: rgba(59,130,246,0.35);
+    --th-bg: rgba(255,255,255,0.05);
+    --th-text: #93C5FD;
+    --label-color: #9CA3AF;
+}
+
+.light-mode {
+    --bg: #F3F4F6;
+    --text: #1F2937;
+    --card-bg: #FFFFFF;
+    --border: #CBD5E1;
+    --input-bg: #F9FAFB;
+    --input-border: #D1D5DB;
+    --th-bg: #E2E8F0;
+    --th-text: #1E3A8A;
+    --label-color: #6B7280;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 40px 30px;
+    transition: background 0.3s, color 0.3s;
+    min-height: 100vh;
+}
+
+h1 {
+    font-size: 22px;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 13px;
+    color: var(--label-color);
+    margin-bottom: 28px;
+}
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 22px;
+    transition: background 0.3s, border 0.3s;
+}
+
+.card h2 {
+    font-size: 16px;
+    margin-bottom: 18px;
+    color: var(--text);
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: var(--label-color);
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+select, textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+    margin-bottom: 16px;
+    transition: background 0.3s, border 0.3s, color 0.3s;
+    outline: none;
+}
+
+select:focus, textarea:focus {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+}
+
+textarea { resize: vertical; }
+
+/* ---- BOTONES ---- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.1s;
+}
+.btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary  { background: linear-gradient(90deg,#3B82F6,#2563EB); color: white; }
+.btn-success  { background: linear-gradient(90deg,#22C55E,#16A34A); color: white; }
+.btn-purple   { background: linear-gradient(90deg,#8B5CF6,#7C3AED); color: white; }
+.btn-danger   { background: #EF4444; color: white; }
+
+.btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* ---- TABLA DE REGLAS ---- */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th {
+    padding: 10px 12px;
+    background: var(--th-bg);
+    color: var(--th-text);
+    text-align: left;
+    font-weight: 600;
+}
+
+td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    word-break: break-word;
+    max-width: 300px;
+}
+
+tr:last-child td { border-bottom: none; }
+
+.badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.badge-blue   { background: rgba(59,130,246,0.2); color: #93C5FD; }
+.badge-green  { background: rgba(34,197,94,0.2);  color: #86EFAC; }
+.badge-red    { background: rgba(239,68,68,0.2);   color: #FCA5A5; }
+
+.light-mode .badge-blue  { background: #DBEAFE; color: #1D4ED8; }
+.light-mode .badge-green { background: #DCFCE7; color: #15803D; }
+.light-mode .badge-red   { background: #FEE2E2; color: #B91C1C; }
+
+/* ---- SWITCH TEMA ---- */
+.theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--label-color);
+    z-index: 999;
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+}
+
+.switch input { display: none; }
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #555;
+    border-radius: 34px;
+    transition: .3s;
+}
+
+.slider:before {
+    content: "";
+    position: absolute;
+    height: 20px; width: 20px;
+    left: 3px; bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: .3s;
+}
+
+input:checked + .slider { background: #3B82F6; }
+input:checked + .slider:before { transform: translateX(22px); }
+
+/* ---- EMPTY STATE ---- */
+.empty {
+    text-align: center;
+    padding: 30px;
+    color: var(--label-color);
+    font-size: 14px;
+}
 </style>
 </head>
 <body>
 
-<h1>🤖 Editor Inteligente de Reglas (IA Híbrida)</h1>
+<!-- SWITCH TEMA -->
+<div class="theme-toggle">
+    ☀️
+    <label class="switch">
+        <input type="checkbox" id="themeToggle">
+        <span class="slider"></span>
+    </label>
+    🌙
+</div>
 
-<!-- FORMULARIO GENERAL -->
+<!-- HEADER -->
+<h1>🤖 Editor Inteligente de Reglas</h1>
+<p class="subtitle">Motor IA Híbrido · Claude → GPT → Local</p>
+
+<!-- FORMULARIO -->
 <div class="card">
-<form action="/save" method="POST">
+    <h2>✨ Crear regla con IA</h2>
+    <form action="/save" method="POST">
 
-    <label><strong>Columna:</strong></label>
-    <select name="column">
-        {% for col in columns %}
-            <option value="{{ col }}">{{ col }}</option>
-        {% endfor %}
-    </select>
+        <label>Columna:</label>
+        <select name="column">
+            {% for col in columns %}
+                <option value="{{ col }}">{{ col }}</option>
+            {% endfor %}
+        </select>
 
-    <label><strong>Escribe la regla en lenguaje natural:</strong></label>
-    <textarea name="natural_rule" rows="4" placeholder="Ej: La columna debe ser numérica y no nula."></textarea>
+        <label>Describe la regla en lenguaje natural:</label>
+        <textarea name="natural_rule" rows="3"
+            placeholder="Ej: La columna es obligatoria, solo números, valor entre 0 y 9999"></textarea>
 
-    <button type="submit">✨ Generar Regla con IA</button>
-</form>
+        <button type="submit" class="btn btn-primary">✨ Generar Regla con IA</button>
+    </form>
 </div>
 
 <!-- ACCIONES -->
 <div class="card">
     <h2>⚙️ Acciones</h2>
-
-    <a href="/run_validate">
-        <button style="background:#27ae60; margin-bottom:10px;">▶ Ejecutar Validación</button>
-    </a>
-
-    <a href="/open_report">
-        <button style="background:#8e44ad;">📄 Abrir Reporte HTML</button>
-    </a>
+    <div class="btn-row">
+        <a href="/run_validate" class="btn btn-success">▶ Ejecutar Validación</a>
+        <a href="/open_report"  class="btn btn-purple">📄 Abrir Reporte</a>
+    </div>
 </div>
 
 <!-- REGLAS EXISTENTES -->
@@ -54,13 +266,72 @@
     <h2>📋 Reglas Actuales</h2>
 
     {% if rules %}
+    <table>
+        <thead>
+            <tr>
+                <th>Columna</th>
+                <th>Descripción</th>
+                <th>Nullable</th>
+                <th>Único</th>
+                <th>Regex</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
         {% for col, rule in rules.items() %}
-            <p><strong>{{ col }}:</strong> {{ rule }}</p>
+            <tr>
+                <td><strong>{{ col }}</strong></td>
+                <td>{{ rule.get("description", "—") }}</td>
+                <td>
+                    {% if rule.get("nullable", true) %}
+                        <span class="badge badge-blue">Sí</span>
+                    {% else %}
+                        <span class="badge badge-red">No</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if rule.get("unique") %}
+                        <span class="badge badge-green">Sí</span>
+                    {% else %}
+                        <span class="badge badge-blue">No</span>
+                    {% endif %}
+                </td>
+                <td><code>{{ rule.get("regex") or "—" }}</code></td>
+                <td>
+                    <form action="/delete" method="POST" style="display:inline;">
+                        <input type="hidden" name="column" value="{{ col }}">
+                        <button type="submit" class="btn btn-danger" style="padding:5px 12px;font-size:12px;"
+                            onclick="return confirm('¿Eliminar regla de {{ col }}?')">🗑 Eliminar</button>
+                    </form>
+                </td>
+            </tr>
         {% endfor %}
+        </tbody>
+    </table>
     {% else %}
-        <p>No hay reglas definidas.</p>
+        <div class="empty">No hay reglas definidas aún.</div>
     {% endif %}
 </div>
+
+<script>
+const toggle = document.getElementById("themeToggle");
+
+// Cargar tema guardado
+if (localStorage.getItem("theme") === "light") {
+    document.body.classList.add("light-mode");
+    toggle.checked = true;
+}
+
+toggle.addEventListener("change", () => {
+    if (toggle.checked) {
+        document.body.classList.add("light-mode");
+        localStorage.setItem("theme", "light");
+    } else {
+        document.body.classList.remove("light-mode");
+        localStorage.setItem("theme", "dark");
+    }
+});
+</script>
 
 </body>
 </html>

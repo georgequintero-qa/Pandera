@@ -64,6 +64,18 @@ def save():
 
 
 # -------------------------------------------------------
+# ELIMINAR REGLA
+# -------------------------------------------------------
+@app.route("/delete", methods=["POST"])
+def delete():
+    column = request.form["column"]
+    rules = load_rules()
+    rules.pop(column, None)
+    save_rules(rules)
+    return redirect("/")
+
+
+# -------------------------------------------------------
 # BOTÓN: Ejecutar validate.py
 # -------------------------------------------------------
 @app.route("/run_validate")
