@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+venv/
+.venv/
+
+# Archivos de datos / reportes generados
+*.csv
+*.xlsx
+*.xls
+*.docx
+*.html
+reporte_validacion.*
+errores_validacion.*
+
+# Imágenes y archivos temporales
+*.png
+*.jpg
+~$*
+
+# Scripts de debug/utilidad temporal
+debug_raw.py
+find_bad_lines.py
+generate_manual.py
+
+# Static generado
+static/

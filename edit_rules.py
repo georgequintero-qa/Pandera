@@ -206,6 +206,11 @@ def run_validate_ajax():
         return jsonify({"ok": False, "error": result.stderr or result.stdout})
 
 
+@app.route("/columns")
+def get_columns():
+    return jsonify({"columns": load_columns()})
+
+
 @app.route("/preview")
 def preview():
     path = get_active_file()
@@ -287,4 +292,4 @@ def open_report():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=True, use_reloader=False)

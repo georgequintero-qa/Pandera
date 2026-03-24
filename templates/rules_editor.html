@@ -474,8 +474,19 @@ input:checked + .slider:before { transform: translateX(22px); }
 </div>
 
 <!-- HEADER -->
-<h1>🤖 Editor Inteligente de Reglas</h1>
-<p class="subtitle">Motor IA Híbrido · Claude → GPT → Local</p>
+<div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;margin-bottom:6px;padding-right:80px;">
+    <div>
+        <h1>🤖 Editor Inteligente de Reglas</h1>
+        <p class="subtitle">Motor IA Híbrido · Claude → GPT → Local</p>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <img src="/static/logo.png"
+             alt="Jikkosoft"
+             style="height:90px;width:90px;object-fit:contain;background:#ffffff;border-radius:16px;padding:8px;">
+        <span style="font-size:10px;font-weight:600;color:#93C5FD;letter-spacing:.08em;text-transform:uppercase;">Jikkosoft</span>
+    </div>
+    <div></div>
+</div>
 
 <!-- SELECTOR DE ARCHIVO -->
 <div class="card">
@@ -638,12 +649,11 @@ input:checked + .slider:before { transform: translateX(22px); }
 </div>
 
 <script>
-// ---- DROPDOWN PERSONALIZADO ----
-const trigger   = document.getElementById("selectTrigger");
-const dropdown  = document.getElementById("selectDropdown");
-const search    = document.getElementById("selectSearch");
-const realSel   = document.getElementById("realSelect");
-const options   = document.querySelectorAll(".custom-select-option");
+// ---- DROPDOWN PERSONALIZADO (columnas) ----
+const trigger  = document.getElementById("selectTrigger");
+const dropdown = document.getElementById("selectDropdown");
+const search   = document.getElementById("selectSearch");
+const realSel  = document.getElementById("realSelect");
 
 trigger.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -655,31 +665,63 @@ trigger.addEventListener("click", (e) => {
 document.addEventListener("click", () => {
     dropdown.classList.remove("open");
     trigger.classList.remove("open");
+    fileDropdown.classList.remove("open");
+    fileTrigger.classList.remove("open");
 });
 
 search.addEventListener("input", () => filterOptions(search.value));
 search.addEventListener("click", e => e.stopPropagation());
 
 function filterOptions(q) {
-    options.forEach(opt => {
+    dropdown.querySelectorAll(".custom-select-option").forEach(opt => {
         opt.style.display = opt.dataset.value.toLowerCase().includes(q.toLowerCase()) ? "" : "none";
     });
 }
 
-options.forEach(opt => {
-    opt.addEventListener("click", (e) => {
-        e.stopPropagation();
-        options.forEach(o => o.classList.remove("selected"));
-        opt.classList.add("selected");
-        trigger.textContent = opt.dataset.value;
-        trigger.dataset.value = opt.dataset.value;
-        realSel.value = opt.dataset.value;
-        dropdown.classList.remove("open");
-        trigger.classList.remove("open");
-        // re-añadir el ▾
-        trigger.insertAdjacentHTML("beforeend", "");
+function bindColOptions() {
+    dropdown.querySelectorAll(".custom-select-option").forEach(opt => {
+        opt.addEventListener("click", (e) => {
+            e.stopPropagation();
+            dropdown.querySelectorAll(".custom-select-option").forEach(o => o.classList.remove("selected"));
+            opt.classList.add("selected");
+            trigger.textContent = opt.dataset.value;
+            trigger.dataset.value = opt.dataset.value;
+            realSel.value = opt.dataset.value;
+            dropdown.classList.remove("open");
+            trigger.classList.remove("open");
+        });
     });
-});
+}
+bindColOptions();
+
+function rebuildColDropdown(columns) {
+    // Remove existing options (keep the search input)
+    dropdown.querySelectorAll(".custom-select-option").forEach(o => o.remove());
+    realSel.innerHTML = "";
+
+    if (!columns || columns.length === 0) {
+        trigger.textContent = "Sin columnas";
+        return;
+    }
+
+    columns.forEach((col, i) => {
+        const opt = document.createElement("div");
+        opt.className = "custom-select-option" + (i === 0 ? " selected" : "");
+        opt.dataset.value = col;
+        opt.textContent = col;
+        dropdown.appendChild(opt);
+
+        const o = document.createElement("option");
+        o.value = col;
+        o.textContent = col;
+        realSel.appendChild(o);
+    });
+
+    trigger.textContent = columns[0];
+    trigger.dataset.value = columns[0];
+    realSel.value = columns[0];
+    bindColOptions();
+}
 
 // ---- DROPDOWN ARCHIVO ----
 const fileTrigger  = document.getElementById("fileTrigger");
@@ -703,15 +745,12 @@ fileOptions.forEach(opt => {
         fileDropdown.classList.remove("open");
         fileTrigger.classList.remove("open");
 
-        // Guardar automáticamente y recargar preview
+        // Guardar automáticamente, recargar columnas y preview
         const label = document.getElementById("activeFileLabel");
         const fd = new FormData();
         fd.append("active_file", opt.dataset.value);
         fetch("/set_file", { method: "POST", body: fd })
-            .then(() => {
-                if (label) label.textContent = opt.dataset.value;
-                cargarPreview();
-            });
+            .then(() => { location.reload(); });
     });
 });
 
@@ -764,6 +803,11 @@ function cargarPreview() {
             content.innerHTML = '<div class="empty" style="color:#FCA5A5;">Error al cargar preview.</div>';
         });
 }
+
+// Cargar preview automáticamente al abrir la página
+document.addEventListener("DOMContentLoaded", () => {
+    cargarPreview();
+});
 
 // ---- VALIDACION AJAX ----
 function ejecutarValidacion() {
